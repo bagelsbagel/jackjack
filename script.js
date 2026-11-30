@@ -31,11 +31,16 @@ let hasResizedWindow = false;
 let bgColors;
 let isReady = false;
 let isSmallScreen = false;
-let screenNote;
+let desktopNote;
+let noteDismissed = false;
 
 function getScale() {
   return constrain(min(width, height) / 800, 0.4, 1);
 }
+
+// make canvas square on small screens
+function canvasW() { return windowWidth; }
+function canvasH() { return windowWidth < 970 ? windowWidth : windowHeight; }
 
 async function setup() {
   loadingAnimation();
@@ -43,13 +48,28 @@ async function setup() {
   createCanvas(windowWidth, windowHeight);
 
   // show note about smaller screen sizes
-  desktopNote = createDiv("This experience is best viewed on desktop.");
+  desktopNote = createDiv("This experience is best viewed on a wider screen for desktop.");
   desktopNote.attribute(
-  "style",
-  "position:fixed; bottom:20px; left:50%; transform:translateX(-50%); " +
-  "z-index:9999; display:none; max-width:80%; padding:12px 18px; " +
-  "background:#fff; color:#000; font-size:14px; text-align:center; "
+    "style",
+    "position:fixed; bottom:20px; left:50%; transform:translateX(-50%); " +
+    "z-index:9999; display:none; align-items:center; justify-content:center; " +
+    "max-width:80%; padding:12px 18px; background:#fff; color:#000; " +
+    "font-size:14px; text-align:center;"
   );
+
+  // dismissable button for the message
+  const closeBtn = createButton("×");
+  closeBtn.parent(desktopNote);
+  closeBtn.attribute(
+    "style",
+    "margin-left:12px; border:none; background:none; color:#000; " +
+    "font-size:20px; line-height:1; cursor:pointer;"
+  );
+  closeBtn.mousePressed(() => {
+    noteDismissed = true;
+    desktopNote.style("display", "none");
+  });
+
   checkScreen();
 
   p5grain.setup();
@@ -89,8 +109,8 @@ function windowResized() {
 
 function checkScreen() {
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  isSmallScreen = isMobile || windowWidth < 768;
-  desktopNote.style("display", isSmallScreen ? "flex" : "none");
+  isSmallScreen = isMobile || windowWidth < 970;
+  desktopNote.style("display", isSmallScreen && !noteDismissed ? "flex" : "none");
 }
 
 function writeText(imageName) {
@@ -101,6 +121,11 @@ function writeText(imageName) {
 
 function draw() {
   if (!isReady) return;
+  // account for scroll in smaller / mobile screen sizes
+  if (windowWidth < 970) {
+  const pageH = max(windowHeight, document.querySelector("main").offsetHeight);
+  if (height !== pageH) resizeCanvas(windowWidth, pageH);
+  }
   imagesCopy = [...images];
   drawSpiral();
   applyMonochromaticGrain(6);
@@ -155,11 +180,17 @@ async function drawSpiral(isAnimating, delay) {
   rect(0, 0, width, height);
 
   //position the spiral
-  push();
-  translate(width / 2, height / 2);
-  fill(200);
-  const fullCircleRadius = (Math.min(width, height) / 2 - symbolSize / 2) * 0.9;
+  const spot = document.getElementById("spiral").getBoundingClientRect();
+  const isMobileLayout = windowWidth < 970;
+  const cx = isMobileLayout ? spot.left + spot.width / 2 : width / 2;
+  const cy = isMobileLayout ? spot.top + window.scrollY + spot.height / 2 : height / 2;
+  const area = isMobileLayout ? spot.width : Math.min(width, height);
 
+  push();
+  translate(cx, cy);
+  fill(200);
+
+  const fullCircleRadius = (area / 2 - symbolSize / 2) * 0.9;
   let prevX;
   let prevY;
 
@@ -235,8 +266,8 @@ async function drawSpiral(isAnimating, delay) {
         // create box or log existing boxes for images
         const box = getBox(img.name);
         box.position(
-          currentX + width / 2 - state.currentWidth / 2,
-          currentY + height / 2 - state.currentWidth / 2
+          currentX + cx - state.currentWidth / 2,
+          currentY + cy - state.currentWidth / 2
         );
         // match box size to img size, when growing or shrinking
         box.size(state.currentWidth, state.currentWidth);

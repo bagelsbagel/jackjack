@@ -3,7 +3,7 @@ body {
   font-family: "Times New Roman", serif;
   font-weight: 300;
   font-style: italic;
-  font-size: 1.2rem;
+  font-size: 1.05rem;
   overflow: hidden;
 }
 
@@ -82,4 +82,59 @@ p {
 
 :lang(ko) {
   font-family: "Nanum Gothic", sans-serif;
+}
+
+/* account for mobile devices and smaller screens */
+@media (max-width: 970px) {
+  main {
+    display: flow-root;
+    padding-bottom: 20px;
+  }
+
+  html {
+    background: rgb(100, 100, 100);
+  }
+
+  body {
+    /* scrolling enabled */
+    overflow: auto;
+  }
+
+  header {
+    /* stack elements on top of each other */
+    display: block;          
+  }
+
+  header h1 {
+    position: static;
+    margin: 20px 0 0;
+    text-align: center;
+  }
+
+  #intro {
+    display: block;
+  }
+
+  #intro p {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 16px 20px;
+    text-align: left;
+  }
+
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  #spiral {
+    height: 100vw;
+  }
+
+  /* don't show stories on smaller screens */
+  #stories {
+    display: none;
+  }
 }
