@@ -30,14 +30,32 @@ let imagesCopy = [];
 let hasResizedWindow = false;
 let bgColors;
 let isReady = false;
+let isSmallScreen = false;
+let screenNote;
+
+function getScale() {
+  return constrain(min(width, height) / 800, 0.4, 1);
+}
 
 async function setup() {
   loadingAnimation();
   randomSeed(seed);
   createCanvas(windowWidth, windowHeight);
+
+  // show note about smaller screen sizes
+  desktopNote = createDiv("This experience is best viewed on desktop.");
+  desktopNote.attribute(
+  "style",
+  "position:fixed; bottom:20px; left:50%; transform:translateX(-50%); " +
+  "z-index:9999; display:none; max-width:80%; padding:12px 18px; " +
+  "background:#fff; color:#000; font-size:14px; text-align:center; "
+  );
+  checkScreen();
+
   p5grain.setup();
   imageMode(CENTER);
   pixelDensity(1);
+  frameRate(30);
 
   bgColors = [color(100), color(255), color(100)];
 
@@ -46,8 +64,8 @@ async function setup() {
     images[i] = await loadImage(imageNames[i]);
     images[i].name = imageNames[i];
     imageScale[imageNames[i]] = {
-      currentWidth: 120,
-      targetWidth: 120,
+      currentWidth: 120 * getScale(),
+      targetWidth: 120 * getScale(),
     };
   }
   imagesCopy = [...images];
@@ -61,6 +79,18 @@ function windowResized() {
   // check if canvas was resized
   resizeCanvas(windowWidth, windowHeight);
   hasResizedWindow = true;
+  checkScreen();
+
+  for (const name in imageScale) {
+    imageScale[name].currentWidth = 120 * getScale();
+    imageScale[name].targetWidth = 120 * getScale();
+  }
+}
+
+function checkScreen() {
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  isSmallScreen = isMobile || windowWidth < 768;
+  desktopNote.style("display", isSmallScreen ? "flex" : "none");
 }
 
 function writeText(imageName) {
@@ -98,13 +128,13 @@ function getBox(name) {
     }
 
     // grow img upon hover
-    state.targetWidth = 160;
+    state.targetWidth = 160 * getScale();
     state.gray = true;
   });
 
   // shrink img when mouse leaves, 
   box.mouseOut(() => {
-    imageScale[name].targetWidth = 120;
+    imageScale[name].targetWidth = 120 * getScale();
   });
 
   boxes[name] = box;
@@ -139,12 +169,12 @@ async function drawSpiral(isAnimating, delay) {
     const angle = t * turns * TWO_PI;
     const r = fullCircleRadius * (rInner + (1 - rInner) * (1 - t) * curve);
 
-    textSize(30);
+    textSize(30 * getScale());
 
     const currentX = Math.cos(angle) * r;
     const currentY = Math.sin(angle) * r;
 
-    const bufferDistance = 15; // minimum distance between symbols
+    const bufferDistance = 15 * getScale(); // minimum distance between symbols
     if (
       !prevX ||
       !prevY ||
@@ -190,16 +220,16 @@ async function drawSpiral(isAnimating, delay) {
         noFill();
         strokeWeight(1);
         stroke("black");
-        circle(currentX - 75, currentY - 50, 20);
+        circle(currentX - 75 * getScale(), currentY - 50 * getScale(), 20 * getScale());
         noStroke();
         fill('black');
-        textSize(18);
+        textSize(18 * getScale());
 
         // # corresponds to order of story
         text(
           imageNames.indexOf(imagesCopy[randomIndex].name),
-          currentX - 80,
-          currentY - 44
+          currentX - 80 * getScale(),
+          currentY - 44 * getScale()
         );
 
         // create box or log existing boxes for images
