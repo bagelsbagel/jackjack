@@ -4,7 +4,7 @@ const turns = 4.5;
 const rInner = 0.02;
 const curve = 1.2;
 const symbolSize = 50;
-const symbols = ["✴︎˚", "𓅪", " ོ", "⠙", "⠤", "⠷", "⟡", "⊹", "⋆.˚", "✦", "࿔"];
+const symbols = ["✴︎", "𓅪", " ོ", "♪", "♬", "⠷", "⟡", "⊹", "⋆", "✦", "࿔"];
 const imageNames = [
   "images/wrapped.jpg",
   "images/baby.png",
@@ -23,10 +23,13 @@ const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 const seed = new Date().getTime(); // storeItem and getItem
 const images = []; // do not delete contents
 const imageScale = {}; // map of the image name to the image scale
+const boxes = {};
 
 let img;
 let imagesCopy = [];
 let hasResizedWindow = false;
+let bgColors;
+let isReady = false;
 
 async function setup() {
   loadingAnimation();
@@ -34,6 +37,9 @@ async function setup() {
   createCanvas(windowWidth, windowHeight);
   p5grain.setup();
   imageMode(CENTER);
+  pixelDensity(1);
+
+  bgColors = [color(100), color(255), color(100)];
 
   // log images created
   for (let i = 0; i < imageNames.length; i++) {
@@ -47,6 +53,7 @@ async function setup() {
   imagesCopy = [...images];
 
   await drawSpiral(true, 30);
+  isReady = true;
 }
 
 function windowResized() {
@@ -63,9 +70,45 @@ function writeText(imageName) {
 }
 
 function draw() {
+  if (!isReady) return;
   imagesCopy = [...images];
   drawSpiral();
-  applyMonochromaticGrain(16);
+  applyMonochromaticGrain(6);
+}
+
+function getBox(name) {
+  // creates invisible boxes above images once
+  if (boxes[name]) return boxes[name];
+
+  const box = createDiv("");
+
+  box.mouseOver(() => {
+    // write corresponding story to image
+    writeText(name);
+    const state = imageScale[name];
+
+    // create gray version of image
+    if (!state.grayImg) {
+      // from the copy array, get the name of the image
+      const original = images.find((im) => im.name === name);
+      // makes a copy of the img and turns it gray
+      const grayImg = original.get();
+      grayImg.filter(GRAY);
+      state.grayImg = grayImg;
+    }
+
+    // grow img upon hover
+    state.targetWidth = 160;
+    state.gray = true;
+  });
+
+  // shrink img when mouse leaves, 
+  box.mouseOut(() => {
+    imageScale[name].targetWidth = 120;
+  });
+
+  boxes[name] = box;
+  return box;
 }
 
 async function drawSpiral(isAnimating, delay) {
@@ -73,25 +116,19 @@ async function drawSpiral(isAnimating, delay) {
 
   // for gradient background
   fillGradient("linear", {
-    from: [0, 0],
-    to: [0, height],
-    steps: [
-      color("rgb(100, 100, 100)"),
-      color("rgb(255, 255, 255)"),
-      color("rgb(100, 100, 100)"),
-    ],
+      from: [0, 0],
+      to: [0, height],
+      steps: bgColors,
   });
 
   noStroke();
   rect(0, 0, width, height);
 
-  noStroke();
-
   //position the spiral
-  translate(width / 2, height / 2);
-  const fullCircleRadius = (Math.min(width, height) / 2 - symbolSize / 2) * 0.9;
-
   push();
+  translate(width / 2, height / 2);
+  fill(200);
+  const fullCircleRadius = (Math.min(width, height) / 2 - symbolSize / 2) * 0.9;
 
   let prevX;
   let prevY;
@@ -113,19 +150,9 @@ async function drawSpiral(isAnimating, delay) {
       !prevY ||
       dist(prevX, prevY, currentX, currentY) > bufferDistance
     ) {
-      fill(
-        fillGradient("linear", {
-          from: [0, 0],
-          to: [0, height],
-          steps: [
-            color("rgb(185, 185, 185)"),
-            color("rgb(255, 255, 255)"),
-            color("rgb(185, 185, 185)"),
-          ],
-        })
-      );
 
       // draw random symbols
+      fill(200);
       text(selectedSymbol, currentX, currentY);
 
       // check if user resizes window, if they do stop the animation
@@ -165,7 +192,7 @@ async function drawSpiral(isAnimating, delay) {
         stroke("black");
         circle(currentX - 75, currentY - 50, 20);
         noStroke();
-        fill("black");
+        fill('black');
         textSize(18);
 
         // # corresponds to order of story
@@ -175,61 +202,14 @@ async function drawSpiral(isAnimating, delay) {
           currentY - 44
         );
 
-        fill(
-          fillGradient("linear", {
-            from: [0, 0],
-            to: [0, height],
-            steps: [
-              color("rgb(185, 185, 185)"),
-              color("rgb(255, 255, 255)"),
-              color("rgb(185, 185, 185)"),
-            ],
-          })
-        );
-
-        // create invisible box above images
-        const box = createDiv("");
-
-        // from the copy array, at some random index, get the name of the image
-        // set the id of the box div to this specific name 
-        box.id(imagesCopy[randomIndex].name);
-        // account for centered image
+        // create box or log existing boxes for images
+        const box = getBox(img.name);
         box.position(
-          currentX + width / 2 - imageScale[img.name].currentWidth / 2, 
-          currentY + height / 2 - imageScale[img.name].currentWidth / 2);
-        // match box size to image size (even when growing)
-        box.size(imageScale[img.name].currentWidth, imageScale[img.name].currentWidth);
-
-        // upon hover
-        box.mouseOver(() => {
-          // write corresponding story to image
-          writeText(box.id());
-          const state = imageScale[box.id()];
-
-          // gray variable is undefined until image hover
-          if (!state.grayImg) {
-              const original = images.find((img) => img.name === box.id());
-              const grayImg = original.get();
-              grayImg.filter(GRAY);        
-              state.grayImg = grayImg;
-            }
-          
-          // scale up the target image
-          imageScale[box.id()] = {
-            ...state,
-            targetWidth: 160,
-            gray: true,
-          };
-        });
-
-        box.mouseOut(() => {     
-          // when mouse stops hovering, transition back to default img size   
-          imageScale[box.id()] = {
-            ...imageScale[box.id()],
-            targetWidth: 120,
-          };
-        });
-
+          currentX + width / 2 - state.currentWidth / 2,
+          currentY + height / 2 - state.currentWidth / 2
+        );
+        // match box size to img size, when growing or shrinking
+        box.size(state.currentWidth, state.currentWidth);
 
         // delete the image at the randomIndex
         imagesCopy.splice(randomIndex, 1);
