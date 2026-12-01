@@ -20,10 +20,18 @@ const imageNames = [
 
 // make delay for spiral animationm
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
-const seed = new Date().getTime(); // storeItem and getItem
 const images = []; // do not delete contents
 const imageScale = {}; // map of the image name to the image scale
 const boxes = {};
+const hovered = []; // keep track of hovered images
+
+// assign seed to unique visitor
+let savedSeed = localStorage.getItem("spiralSeed");
+if (!savedSeed) {
+  savedSeed = new Date().getTime();
+  localStorage.setItem("spiralSeed", savedSeed);
+}
+const seed = Number(savedSeed);
 
 let img;
 let imagesCopy = [];
@@ -155,6 +163,8 @@ function getBox(name) {
     // grow img upon hover
     state.targetWidth = 160 * getScale();
     state.gray = true;
+    if (hovered.includes(name)) hovered.splice(hovered.indexOf(name), 1);
+    hovered.push(name);
   });
 
   // shrink img when mouse leaves, 
@@ -229,6 +239,8 @@ async function drawSpiral(isAnimating, delay) {
       
         // update imgToDraw to img with gray filter when gray is true
         const state = imageScale[img.name];
+        state.x = currentX;
+        state.y = currentY;
         const imgToDraw = state.gray ? state.grayImg : img;
 
         // transition
@@ -281,5 +293,21 @@ async function drawSpiral(isAnimating, delay) {
     }
   }
 
+  // redraw image when hovered, z-index above symbols
+  for (const name of hovered) {
+    const s = imageScale[name];
+    image(s.grayImg, s.x, s.y, s.currentWidth, s.currentWidth, 0, 0, s.grayImg.width, s.grayImg.height, CONTAIN);
+    // redraw number symbol
+    push();
+    noFill();
+    strokeWeight(1);
+    stroke("black");
+    circle(s.x - 75 * getScale(), s.y - 50 * getScale(), 20 * getScale());
+    noStroke();
+    fill("black");
+    textSize(18 * getScale());
+    text(imageNames.indexOf(name), s.x - 80 * getScale(), s.y - 44 * getScale());
+    pop();
+  }
   pop();
 }
