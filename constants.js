@@ -17,7 +17,6 @@ const rowingMachine = `
 
 const stickLibrary = `
     <p><span style="font-style: normal;">③</span> We learned that <span lang="kr">짹짹</span> really loves sticks. I got him a long branch from a tree outside, and I showed it to him. He chirped and hopped up onto it. He didn’t want to leave the stick. To take him anywhere, all I had to do was present him with a good stick.
-    <br><br>When I discovered a Stick Library for dogs, I thought about how <span lang="kr">짹짹</span> would love that too.</p>
 `;
 
 const blueEyes = `
@@ -37,22 +36,22 @@ const colorBlack = `
 
 const colorPink = `
     <p><span style="font-style: normal;">⑦</span> I learned that <span lang="kr">짹짹</span> loves the color pink. He would start shrieking and flapping his wings whenever I showed him my pink highlighter. 
-    <br><br> Watermelon cubes soon became his favorite food. Whenever we show him a flash of bright pink watermelon in a cup, he would flap his wings, screaming, and peck frantically at the watermelon bits.
+    <br><br> Watermelon cubes soon became his favorite food. Whenever we showed him a flash of bright pink watermelon in a cup, he would flap his wings, screaming, and peck frantically at the watermelon bits.
     <br><br> ***
-    <br><br>One day, we were sitting outside in our backyard with <span lang="kr">짹짹</span>. There were bright pink flower petals scattered over our concrete floor, and <span lang="kr">짹짹</span> picked up the flower petals piece by piece, letting each of them go to flutter in the wind.</p>
+    <br><br>One day, we were sitting outside in our backyard with <span lang="kr">짹짹</span>. There were pink flower petals scattered across our concrete floor, and <span lang="kr">짹짹</span> picked up the petals piece by piece, letting each of them go to flutter in the wind.</p>
 `;
 
 const integrating = `
-    <p><span style="font-style: normal;">⑧</span> We decided that for <span lang="kr">짹짹</span> to eventually integrate into crow society, he’ll need to learn to fly. 
+    <p><span style="font-style: normal;">⑧</span> We decided that for <span lang="kr">짹짹</span> to eventually integrate into crow society, he should learn to fly. 
     <br><br> Every day, we would bring him a stick to perch onto, and then I’ll lift the stick into the air until <span lang="kr">짹짹</span> started flapping his wings. He would usually only get to the other side of our yard before crashing into a table, but all of us were excited to see him gain more confidence.
     <br><br> ***
-    <br><br> One time, he flew over into our neighbor’s backyard. I climbed up the ladder to spot where he was, and saw him facing a dusty corner of the yard. My sister and I went to knock on our neighbor’s door - we explained that we had a crow who accidentally flew into her yard - could we go in and rescue him? She hesitated, confused, but let us in.</p>
+    <br><br> One time, he flew over into our neighbor’s backyard. I climbed up the ladder to spot where he was, and saw him facing a dusty corner of the yard. My sister and I went to knock on our neighbor’s door - we explained there was a crow who accidentally flew into her yard - could we go in and rescue him? She hesitated, confused, but let us in.</p>
     `;
 
 const vetVisit = `
     <p><span style="font-style: normal;">⑨</span> <span lang="kr">짹짹</span> was getting sick again. The antibiotics stopped working, and he was eating less and less.
     <br><br> We placed him in a basket and covered the top with a blanket. We drove him to the vet. Usually, he would scream at me, but in the office filled with whimpering dogs and meowing cats, he stayed still and quiet.
-    <br><br> When I would check under the blanket, he would peer back up at me, squinting with his one eye.</p>
+    <br><br> When I checked under the blanket, he would peer back up at me, squinting with his one eye.</p>
     `;
     
 // const twoMonths = `
